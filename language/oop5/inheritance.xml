@@ -1,5 +1,5 @@
 <?xml version="1.0" encoding="utf-8"?>
-<!-- EN-Revision: dff848b17dafaabfb7662ffb5fecfcb04e3b771d Maintainer: leonardolara Status: ready --><!-- CREDITS: fabioluciano,mauricio,ABDALAZARD,ae,leonardolara -->
+<!-- EN-Revision: 1f35b364949a4b792e460cd7870ccc03f01128de Maintainer: leonardolara Status: ready --><!-- CREDITS: fabioluciano,mauricio,ABDALAZARD,ae,leonardolara,arthurduarte1 -->
  <sect1 xml:id="language.oop5.inheritance" xmlns="http://docbook.org/ns/docbook">
   <title>Herança de Objetos</title>
   <para>
@@ -18,14 +18,67 @@
    implementação de uma funcionalidade adicional em objetos similares sem a
    necessidade de reimplementar todas as funcionalidades compartilhadas.
   </para>
-  <para>
+  <simpara>
    Os métodos privados de uma classe pai não são acessíveis a uma classe filha. Como resultado,
    as classes filhas podem reimplementar um método privado sem levar em conta as regras normais
-   de herança. Antes do PHP 8.0.0, entretanto, as restrições <literal>final</literal> e <literal>static</literal>
+   de herança. Quando um método definido em uma classe pai chama um dos métodos
+   privados dessa classe em <literal>$this</literal>, ele chama a implementação
+   da classe pai, mesmo que a classe filha declare um método com o mesmo nome.
+   Para permitir que uma classe filha substitua o método, a classe pai pode declará-lo como
+   <literal>protected</literal> ou <literal>public</literal>.
+   Antes do PHP 8.0.0, entretanto, as restrições <literal>final</literal> e <literal>static</literal>
    eram aplicadas aos métodos privados. Desde o PHP 8.0.0, a única restrição de método privado
    que é aplicada é <literal>private final</literal> para construtores, já que essa
    é uma maneira comum de "desabilitar" o construtor ao usar métodos de fábrica estáticos.
-  </para>
+  </simpara>
+  <example>
+   <title>Chamando métodos privados e protegidos a partir de um método herdado</title>
+   <programlisting role="php">
+<![CDATA[
+<?php
+class BaseHandler
+{
+    public function run(): void
+    {
+        $this->prepare();
+        $this->handle();
+    }
+
+    private function prepare(): void
+    {
+        echo __METHOD__, PHP_EOL;
+    }
+
+    protected function handle(): void
+    {
+        echo __METHOD__, PHP_EOL;
+    }
+}
+
+class CustomHandler extends BaseHandler
+{
+    private function prepare(): void
+    {
+        echo __METHOD__, PHP_EOL;
+    }
+
+    protected function handle(): void
+    {
+        echo __METHOD__, PHP_EOL;
+    }
+}
+
+(new CustomHandler())->run();
+]]>
+   </programlisting>
+   &example.outputs;
+   <screen>
+<![CDATA[
+BaseHandler::prepare
+CustomHandler::handle
+]]>
+   </screen>
+  </example>
  <simpara>
   A <link linkend="language.oop5.visibility">visibilidade</link>
   de métodos, propriedades e constantes pode ser relaxada, por exemplo, um
