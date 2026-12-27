@@ -1,5 +1,5 @@
 <?xml version="1.0" encoding="utf-8"?>
-<!-- EN-Revision: 09c49da6f0167fcdfe53a76e3ea28ecfc0eb337b Maintainer: leonardolara Status: ready --><!-- CREDITS: leonardolara -->
+<!-- EN-Revision: bb6f595f09f1b6b47aa45d27b5894e6229a6c3d1 Maintainer: leonardolara Status: ready --><!-- CREDITS: leonardolara,arthurduarte1 -->
 <refentry xml:id="throwable.getprevious" xmlns="http://docbook.org/ns/docbook" xmlns:xlink="http://www.w3.org/1999/xlink">
  <refnamediv>
   <refname>Throwable::getPrevious</refname>
@@ -12,10 +12,19 @@
    <modifier>public</modifier> <type class="union"><type>Throwable</type><type>null</type></type><methodname>Throwable::getPrevious</methodname>
    <void/>
   </methodsynopsis>
-  <para>
-   Retorna qualquer Throwable anterior (por exemplo, aquele fornecido como o terceiro
-   parâmetro para <methodname>Exception::__construct</methodname>).
-  </para>
+  <simpara>
+   Retorna o <exceptionname>Throwable</exceptionname> anterior, se houver. Ele pode ser
+   fornecido a <methodname>Exception::__construct</methodname> ou
+   <methodname>Error::__construct</methodname>, ou vinculado automaticamente pelo PHP.
+  </simpara>
+  <simpara>
+   Por exemplo, se um <link linkend="language.oop5.decon.destructor">destrutor</link>
+   lançar um novo <exceptionname>Throwable</exceptionname> enquanto a pilha é esvaziada,
+   o PHP propaga o novo throwable e adiciona o throwable pendente à cadeia dele.
+   Se o novo throwable já tiver um throwable anterior, o PHP acrescenta o throwable
+   pendente ao final da cadeia. Para o encadeamento em um bloco &finally;, consulte
+   <link linkend="control-structures.finally">finally</link>.
+  </simpara>
  </refsect1>
 
  <refsect1 role="parameters">
@@ -29,6 +38,45 @@
    Retorna o <classname>Throwable</classname> anterior se disponível, ou
    &null; caso contrário.
   </para>
+ </refsect1>
+
+ <refsect1 role="examples">
+  &reftitle.examples;
+  <example>
+   <title>Encadeamento de um throwable durante o esvaziamento da pilha</title>
+   <programlisting role="php">
+<![CDATA[
+<?php
+class Cleanup
+{
+    public function __destruct()
+    {
+        throw new Error('Falha na limpeza');
+    }
+}
+
+function run(): void
+{
+    $cleanup = new Cleanup();
+    throw new Exception('Falha na operação');
+}
+
+try {
+    run();
+} catch (Throwable $e) {
+    echo $e->getMessage(), PHP_EOL;
+    echo $e->getPrevious()->getMessage(), PHP_EOL;
+}
+]]>
+   </programlisting>
+   &example.outputs;
+   <screen>
+<![CDATA[
+Falha na limpeza
+Falha na operação
+]]>
+   </screen>
+  </example>
  </refsect1>
 
  <refsect1 role="seealso">
