@@ -1,5 +1,5 @@
 <?xml version="1.0" encoding="utf-8"?>
-<!-- EN-Revision: dff848b17dafaabfb7662ffb5fecfcb04e3b771d Maintainer: leonardolara Status: ready --><!-- CREDITS: felipe, fabioluciano, leonardolara -->
+<!-- EN-Revision: d5ae9ef04a425e5bf5fc46af6c7790e21b77033d Maintainer: leonardolara Status: ready --><!-- CREDITS: felipe, fabioluciano, leonardolara, arthurduarte1 -->
  <sect1 xml:id="language.oop5.late-static-bindings" xmlns="http://docbook.org/ns/docbook">
   <title>Vinculações Estáticas Tardias</title>
   <simpara>
@@ -35,11 +35,13 @@
 
   <sect2 xml:id="language.oop5.late-static-bindings.self">
    <title>Limitações do <literal>self::</literal></title>
-   <para>
-    Referências estáticas para a atual classe como <literal>self::</literal> ou
-    <literal>__CLASS__</literal> são resolvidas usando a classe na qual
-    a função pertence, como onde ele foi definido:
-   </para>
+   <simpara>
+    <literal>self::</literal> inicia a busca do método na classe em que a chamada
+    está escrita. Também encaminha a classe chamada, que
+    <function>get_called_class</function> informa dentro do método selecionado.
+    No exemplo a seguir, <literal>self::who()</literal> seleciona
+    <literal>A::who()</literal>, e a classe chamada continua sendo <literal>B</literal>.
+   </simpara>
    <example>
     <title>Uso do <literal>self::</literal></title>
     <programlisting role="php">
@@ -50,7 +52,8 @@ class A
 {
     public static function who()
     {
-        echo __CLASS__;
+        echo __CLASS__, "\n";
+        echo get_called_class(), "\n";
     }
 
     public static function test()
@@ -63,7 +66,8 @@ class B extends A
 {
     public static function who()
     {
-        echo __CLASS__;
+        echo __CLASS__, "\n";
+        echo get_called_class(), "\n";
     }
 }
 
@@ -76,6 +80,7 @@ B::test();
     <screen>
 <![CDATA[
 A
+B
 ]]>
     </screen>
    </example>
@@ -157,22 +162,24 @@ class A
 
     public function test()
     {
+        // Sempre chama A::foo(), porque o método privado da própria classe A tem precedência
         $this->foo();
+
+        // Resolvido em relação à classe do objeto, que pode declarar seu próprio foo()
         static::foo();
     }
 }
 
 class B extends A
 {
-   /* foo() será copiado para B, assim seu escopo ainda será A e
-    * e a chamada funcionará */
+    // Nenhum foo() é declarado aqui, então static::foo() é resolvido como A::foo()
 }
 
 class C extends A
 {
+    // Este método não é acessível a partir de A, então static::foo() em A::test() falha
     private function foo()
     {
-        /* método original foi substituído, escopo agora é C */
     }
 }
 

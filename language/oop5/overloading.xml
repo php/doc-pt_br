@@ -1,5 +1,5 @@
 <?xml version="1.0" encoding="utf-8"?>
-<!-- EN-Revision: 17c238517825dfb7ec3edfef5972acd944ffbc1e Maintainer: leonardolara Status: ready --><!-- CREDITS: ae,narigone,amandavale,fabioluciano,leonardolara -->
+<!-- EN-Revision: 90470646a4805e453508483d7d7236a32818f746 Maintainer: leonardolara Status: ready --><!-- CREDITS: ae,narigone,amandavale,fabioluciano,leonardolara,arthurduarte1 -->
  <sect1 xml:id="language.oop5.overloading" xmlns="http://docbook.org/ns/docbook">
   <title>Sobrecarga</title>
 
@@ -113,15 +113,19 @@
    </note>
 
    <note>
-    <para>
-     O PHP não irá chamar métodos sobrecarregados a partir do próprio método sobrecarregado.
-     Isso significa, por exemplo, que escrever <code>return $this->foo</code> dentro de um
-     <link linkend="object.get">__get()</link> irá retornar &null;
-     e lançar um <constant>E_WARNING</constant> se não houver uma <literal>foo</literal> propriedade definida,
-     ao invés de chamar <link linkend="object.get">__get()</link> uma segunda vez.
-     Entretanto, métodos sobrecarregados podem invocar outros métodos sobrecarregados implicitamente (como um
-     <link linkend="object.set">__set()</link> chamando um <link linkend="object.get">__get()</link>).
-    </para>
+    <simpara>
+     Enquanto um método sobrecarregado trata um acesso a uma propriedade, o PHP suprime
+     chamadas recursivas implícitas a esse método para a mesma propriedade no
+     mesmo objeto.
+     Isso também se aplica quando o acesso repetido ocorre em uma função chamada
+     pelo método sobrecarregado.
+     Por exemplo, escrever <code>return $this->foo</code> dentro de
+     <link linkend="object.get">__get()</link> durante o tratamento de uma leitura de
+     <literal>foo</literal> retornará &null; e gerará um
+     <constant>E_WARNING</constant> se a propriedade não estiver definida.
+     Outros métodos sobrecarregados ainda podem ser invocados implicitamente, como no caso de
+     <link linkend="object.set">__set()</link> acionar <link linkend="object.get">__get()</link>.
+    </simpara>
    </note>
 
    <example>
@@ -232,6 +236,16 @@ Notice: Undefined property via __get(): hidden in script on line 71 in script on
     </screen>
 
    </example>
+
+   <simpara>
+    Na última linha do exemplo, <varname>$hidden</varname> não é
+    acessível de fora da classe, então
+    <link linkend="object.get">__get()</link> é chamado com o nome
+    <literal>hidden</literal>. O aviso é gerado por
+    <function>trigger_error</function> dentro de <link linkend="object.get">__get()</link>
+    porque <literal>hidden</literal> não é uma chave de <varname>$data</varname>,
+    e não porque a propriedade não existe.
+   </simpara>
   </sect2>
 
   <sect2 xml:id="language.oop5.overloading.methods">
